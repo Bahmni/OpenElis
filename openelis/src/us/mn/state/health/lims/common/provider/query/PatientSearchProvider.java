@@ -122,4 +122,15 @@ public class PatientSearchProvider extends BaseQueryProvider {
 		return this.ajaxServlet;
 	}
 
+	@Override
+	public String[] getRequiredModules() {
+		return new String[] {
+				"PatientResults",
+				"PatientDataOnResults",
+				"PatientEditByProject:readwrite",
+				"PatientEditByProject:readonly",
+				"SamplePatientEntry"
+		};
+	}
+
 }

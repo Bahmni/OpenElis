@@ -40,6 +40,7 @@ public class SearchResultsDAOImp implements SearchResultsDAO {
 	private static final String ST_NUMBER_PARAM = "stNumber";
 	private static final String SUBJECT_NUMBER_PARAM = "subjectNumber";
 	private static final String ID_PARAM = "id";
+	private static final int MAX_SEARCH_RESULTS = 100;
 
 
 	public List<PatientSearchResults> getSearchResults(String lastName, String firstName, String middleName, String STNumber, String subjectNumber,
@@ -64,30 +65,31 @@ public class SearchResultsDAOImp implements SearchResultsDAO {
 			org.hibernate.Query query = HibernateUtil.getSession().createSQLQuery(sql);
 
 			if (queryFirstName) {
-				query.setString(FIRST_NAME_PARAM, firstName.toLowerCase());
+				query.setString(FIRST_NAME_PARAM, escapeLikeWildcards(firstName.toLowerCase()));
 			}
 			if (queryMiddleName) {
-				query.setString(MIDDLE_NAME_PARAM, middleName.toLowerCase());
+				query.setString(MIDDLE_NAME_PARAM, escapeLikeWildcards(middleName.toLowerCase()));
 			}
 			if (queryLastName) {
-				query.setString(LAST_NAME_PARAM, lastName.toLowerCase());
+				query.setString(LAST_NAME_PARAM, escapeLikeWildcards(lastName.toLowerCase()));
 			}
 			if (queryNationalId) {
-				query.setString(NATIONAL_ID_PARAM, nationalID.toLowerCase());
+				query.setString(NATIONAL_ID_PARAM, escapeLikeWildcards(nationalID.toLowerCase()));
 			}
 			if (queryExternalId) {
-				query.setString(EXTERNAL_ID_PARAM, nationalID.toLowerCase());
+				query.setString(EXTERNAL_ID_PARAM, escapeLikeWildcards(externalID.toLowerCase()));
 			}
 			if (querySTNumber) {
-				query.setString(ST_NUMBER_PARAM, STNumber.toLowerCase());
+				query.setString(ST_NUMBER_PARAM, escapeLikeWildcards(STNumber.toLowerCase()));
 			}
 			if (querySubjectNumber) {
-				query.setString(SUBJECT_NUMBER_PARAM, subjectNumber);
+				query.setString(SUBJECT_NUMBER_PARAM, escapeLikeWildcards(subjectNumber));
 			}
 			if (queryPatientID) {
 			    query.setInteger(ID_PARAM, Integer.valueOf(patientID));
 			}
 
+			query.setMaxResults(MAX_SEARCH_RESULTS);
 			queryResults = query.list();
 			HibernateUtil.getSession().flush();
 			HibernateUtil.getSession().clear();
@@ -209,7 +211,12 @@ public class SearchResultsDAOImp implements SearchResultsDAO {
 		return queryBuilder.toString();
 	}
 
-
+	private static String escapeLikeWildcards(String value) {
+		if (value == null) {
+			return null;
+		}
+		return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+	}
 
     public List getNextRecord(String id, String table, Class clazz) throws LIMSRuntimeException {
 		// TODO Auto-generated method stub

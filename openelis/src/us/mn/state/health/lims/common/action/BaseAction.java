@@ -26,6 +26,7 @@ import us.mn.state.health.lims.common.exception.LIMSRuntimeException;
 import us.mn.state.health.lims.common.log.LogEvent;
 import us.mn.state.health.lims.common.provider.validation.AccessionNumberValidationProvider;
 import us.mn.state.health.lims.common.security.PageIdentityUtil;
+import us.mn.state.health.lims.common.security.PermissionUtil;
 import us.mn.state.health.lims.common.util.IdValuePair;
 import us.mn.state.health.lims.common.util.StringUtil;
 import us.mn.state.health.lims.common.util.SystemConfiguration;
@@ -169,14 +170,7 @@ public abstract class BaseAction extends Action implements IActionConstants {
     }
 
     protected boolean userHasPermissionForModule(HttpServletRequest request, String module) {
-        UserModuleDAO userModuleDAO = new UserModuleDAOImpl();
-        if (!userModuleDAO.isUserAdmin(request) && SystemConfiguration.getInstance().getPermissionAgent().equals("ROLE")) {
-            @SuppressWarnings("rawtypes")
-            HashSet accessMap = (HashSet) request.getSession().getAttribute(IActionConstants.PERMITTED_ACTIONS_MAP);
-            return accessMap.contains(module);
-        }
-
-        return true;
+        return PermissionUtil.hasModule(request, module);
     }
 
     private ActionForward handlePermissionDenied(ActionMapping mapping, HttpServletRequest request, boolean sessionExpired) {

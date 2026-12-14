@@ -21,12 +21,15 @@ import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
+import us.mn.state.health.lims.common.action.IActionConstants;
 import us.mn.state.health.lims.common.exception.LIMSRuntimeException;
 import us.mn.state.health.lims.common.provider.query.BaseQueryProvider;
 import us.mn.state.health.lims.common.provider.query.QueryProviderFactory;
 import us.mn.state.health.lims.common.provider.validation.BaseValidationProvider;
 import us.mn.state.health.lims.common.provider.validation.ValidationProviderFactory;
+import us.mn.state.health.lims.common.security.PermissionUtil;
 import us.mn.state.health.lims.common.servlet.validation.AjaxServlet;
 import us.mn.state.health.lims.common.util.StringUtil;
 
@@ -58,11 +61,28 @@ public class AjaxQueryXMLServlet extends AjaxServlet {
 	public void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws IOException, ServletException, LIMSRuntimeException {
 
+		HttpSession session = request.getSession(false);
+		if (session == null
+				|| session.getAttribute(IActionConstants.USER_SESSION_DATA) == null) {
+			response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+			return;
+		}
+
 		String queryProvider = request.getParameter("provider");
 		BaseQueryProvider provider = (BaseQueryProvider) QueryProviderFactory
 				.getInstance().getQueryProvider(queryProvider);
 		provider.setServlet(this);
+
+		if (!isAuthorized(request, provider)) {
+			response.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
+
 		provider.processRequest(request, response);
+	}
+
+	private boolean isAuthorized(HttpServletRequest request, BaseQueryProvider provider) {
+		return PermissionUtil.hasAnyModule(request, provider.getRequiredModules());
 	}
 
 }

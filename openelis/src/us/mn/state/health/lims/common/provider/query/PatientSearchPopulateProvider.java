@@ -79,7 +79,7 @@ public class PatientSearchPopulateProvider extends BaseQueryProvider {
 		String patientKey = (String) request.getParameter("personKey");
 		String stNumber = (String) request.getParameter("stNumber");
 		StringBuilder xml = new StringBuilder();
-		String result = null;
+		String result = INVALID;
 		if (nationalId != null) {
 		    result = createSearchResultXML(patientDAO.getPatientByNationalId(nationalId), xml);
 		} else if (externalId != null ) {
@@ -129,6 +129,17 @@ public class PatientSearchPopulateProvider extends BaseQueryProvider {
 
 	private void createReturnXML(Patient patient, StringBuilder xml) {
           new PatientXmlCreator().createXml(patient, xml);
+	}
+
+	@Override
+	public String[] getRequiredModules() {
+		return new String[] {
+				"PatientResults",
+				"PatientDataOnResults",
+				"PatientEditByProject:readwrite",
+				"PatientEditByProject:readonly",
+				"SamplePatientEntry"
+		};
 	}
 
 

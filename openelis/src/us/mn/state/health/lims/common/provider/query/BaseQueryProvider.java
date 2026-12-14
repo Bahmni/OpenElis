@@ -40,4 +40,8 @@ public abstract class BaseQueryProvider implements IActionConstants {
 		return this.ajaxServlet;
 	}
 
+	public String[] getRequiredModules() {
+		return new String[0];
+	}
+
 }

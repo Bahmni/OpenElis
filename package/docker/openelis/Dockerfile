@@ -1,4 +1,4 @@
-FROM amazoncorretto:8
+FROM amazoncorretto:8-al2
 
 ENV SERVER_PORT=8052
 ENV BASE_DIR=/var/run/bahmni-lab
