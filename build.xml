@@ -71,7 +71,8 @@
                 destdir="${web}/WEB-INF/reports"
                 tempdir="${web}/WEB-INF/reports"
                 keepjava="false"
-                xmlvalidation="true">
+                xmlvalidation="true"
+                compiler="net.sf.jasperreports.engine.design.JRJavacCompiler">
             <include name="**/*.jrxml"/>
             <classpath refid="jasper.lib"/>
         </jrc>
